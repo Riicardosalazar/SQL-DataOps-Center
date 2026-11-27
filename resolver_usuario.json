@@ -1,0 +1,24 @@
+{
+  "_comentario_general": "Mapea un SPID de SQL al usuario de la aplicacion (ej. Siesa UnoEE). Clave externa = nombre de instancia del .env (o '*' para todas). Clave interna = nombre de la BD. Reinicia el servicio tras editar. AJUSTA colUsuario/colHost al nombre real de columna (verifica con: SELECT name FROM sys.columns WHERE object_id=OBJECT_ID('dbo.t540_lg_sesiones')).",
+
+  "NODO4": {
+    "UnoEE_studiof": {
+      "tabla":      "dbo.t540_lg_sesiones",
+      "colSpid":    "f540_sesion",
+      "colUsuario": "f540_usuario",
+      "colActivo":  "f540_ts_hasta",
+      "colHost":    "f540_nombre_maquina"
+    }
+  },
+
+  "_ejemplo": {
+    "_comentario": "Para aplicar la misma tabla en TODAS las instancias usa '*' en vez del nombre. colActivo y colHost son opcionales.",
+    "nombre_de_bd": {
+      "tabla":      "dbo.tabla_de_sesiones",
+      "colSpid":    "columna_spid",
+      "colUsuario": "columna_usuario",
+      "colActivo":  "columna_ts_fin",
+      "colHost":    "columna_host"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "UnoEE_studiof": {
+    "dbo.t665_imp_log_detalle": {
+      "joinTable":  "dbo.t664_imp_log_control",
+      "joinLocal":  "f665_rowid_imp_log",
+      "joinRemote": "f664_rowid",
+      "dateColumn": "f664_ts_inicial"
+    }
+  },
+ 
+  
+
+  "*": {
+    "dbo.JOURNALEVENT": {
+      "dateColumn": "GHE_DATECREATION"
+    },
+    "dbo.t369_co_movto_docto_invent": {
+      "joinTable":  "dbo.t470_cm_movto_invent",
+      "joinLocal":  "f369_rowid",
+      "joinRemote": "f470_rowid",
+      "dateColumn": "f470_ts"
+    },
+    "dbo.t665_imp_log_detalle": {
+      "joinTable":  "dbo.t664_imp_log_control",
+      "joinLocal":  "f665_rowid_imp_log",
+      "joinRemote": "f664_rowid",
+      "dateColumn": "f664_ts_inicial"
+    },
+    "dbo.t668_imp_conector_detalle": {
+      "joinTable":  "dbo.t667_imp_conector_control",
+      "joinLocal":  "f668_id_cia",
+      "joinRemote": "f667_id_cia",
+      "dateColumn": "f667_referencia"
+    },
+    "dbo.t476_cm_movto_costos": {
+      "joinTable":  "t804_mf_segmentos_costos",
+      "joinLocal":  "f476_id_cia",
+      "joinRemote": "f804_id_cia",
+      "dateColumn": "f804_ts"
+    },
+    "dbo.ASDK_HIST_MODIFY": {
+      "joinTable":  "ASDK_ACTION_HIST",
+      "joinLocal":  "himo_id",
+      "joinRemote": "achi_id",
+      "dateColumn": "achi_created"
+    },
+    "hecho.venta": {
+      "joinTable":  "dim.Tiempo",
+      "joinLocal":  "idTiempo",
+      "joinRemote": "idTiempo",
+      "dateColumn": "Fecha"
+    },
+     "hecho.VentaDetallada": {
+      "joinTable":  "dim.Tiempo",
+      "joinLocal":  "idTiempo",
+      "joinRemote": "idTiempo",
+      "dateColumn": "Fecha"
+    },
+    "Franquicia.Plano": {
+      "joinTable":  "Franquicia.Encabezado",
+      "joinLocal":  "Codigo",
+      "joinRemote": "Codigo",
+      "dateColumn": "Fecha_Exportado"
+    }
+  }
+
+ 
+}

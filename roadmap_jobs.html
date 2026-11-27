@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap de Jobs · SQL Server Agent</title>
+<style>
+  :root{
+    --bg:#f7f8fb; --card:#fff; --ink:#1e293b; --muted:#64748b; --dim:#94a3b8;
+    --border:#e2e8f0; --blue:#3b82f6; --red:#dc2626; --amber:#f59e0b;
+    --green:#10b981; --purple:#8b5cf6; --pink:#ec4899;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13px}
+  a{color:var(--blue);text-decoration:none;cursor:pointer}
+  .wrap{max-width:1600px;margin:0 auto;padding:14px 20px 40px}
+  /* Header */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+  .ttl{font-size:18px;font-weight:700}
+  .cap{font-size:12px;color:var(--muted);margin-left:10px;font-weight:400}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  button,select,input[type=text],input[type=date]{font-family:inherit;font-size:12px}
+  .btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+  .btn:hover{border-color:var(--dim)}
+  .btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+  /* Nav */
+  .nav{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:12px;flex-wrap:wrap}
+  .nav button{background:none;border:0;padding:9px 13px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;font-size:13px}
+  .nav button.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+  .nav button:hover{color:var(--ink)}
+  /* Filters */
+  .filters{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:12px;color:var(--muted)}
+  .filters label{display:flex;gap:6px;align-items:center}
+  .filters select,.filters input{border:1px solid var(--border);border-radius:6px;padding:5px 8px;background:#fff;color:var(--ink)}
+  .sp{flex:1}
+  /* Cards */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:960px){.grid2{grid-template-columns:1fr}}
+  h3{margin:0 0 8px;font-size:14px}
+  .hint{font-size:11px;color:var(--dim);margin-bottom:10px}
+  /* Reproducción controls */
+  .clock{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .clk-time{font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .clk-sub{font-size:11px;color:var(--muted)}
+  .ctrls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .counts{margin-left:auto;font-size:12px;color:var(--muted)}
+  .seek{width:100%;margin:12px 0 2px;accent-color:var(--blue)}
+  /* Timeline */
+  .tl-note{font-size:11px;color:var(--muted);margin:2px 0 8px}
+  .tl-row{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+  .tl-lbl{width:160px;min-width:160px;font-size:11px;text-align:right;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tl-cv{flex:1}
+  .axis{display:flex;margin-top:4px}
+  .axis .tl-lbl{min-width:160px}
+  .axis .tk{flex:1;display:flex;justify-content:space-between;font-size:10px;color:var(--dim)}
+  /* Graph */
+  .legend{font-size:11px;color:var(--muted);margin-bottom:8px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 8px;vertical-align:middle}
+  /* Convergences now / log */
+  .cv{padding:8px 0;border-bottom:1px solid var(--border)}
+  .cv:last-child{border-bottom:0}
+  .cv .nm{font-weight:600}
+  .cv .mark{margin-right:5px}
+  .cv .det{font-size:11px;color:var(--muted);margin-top:2px}
+  .log .li{padding:4px 0;border-bottom:1px dashed var(--border);font-size:12px}
+  .log .li:last-child{border-bottom:0}
+  .t-red{color:var(--red)} .t-amber{color:var(--amber)} .t-blue{color:var(--blue)} .t-green{color:var(--green)}
+  .muted{color:var(--muted)}
+  .empty{color:var(--dim);font-style:italic;padding:10px 0}
+  #load-box{display:none;text-align:center;padding:60px 20px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <span class="ttl">Roadmap de Jobs · SQL Server Agent</span>
+      <span class="cap" id="cap"></span>
+    </div>
+    <div class="top-actions">
+      <input type="text" id="api" placeholder="http://192.168.0.191:3000" style="border:1px solid var(--border);border-radius:8px;padding:7px 10px;width:220px">
+      <button class="btn pri" onclick="generar()">⚙ Generar</button>
+      <button class="btn" onclick="document.getElementById('file').click()">Cargar roadmap_jobs.json</button>
+      <input type="file" id="file" accept=".json,application/json" style="display:none" onchange="cargarArchivo(event)">
+    </div>
+  </div>
+
+  <div class="nav" id="nav"></div>
+
+  <div class="filters">
+    <label>Instancia
+      <select id="f-inst" onchange="draw()"><option value="">Todas</option></select>
+    </label>
+    <label><input type="checkbox" id="f-frec" onchange="generar()"> Incluir monitoreos frecuentes</label>
+    <div class="sp"></div>
+    <label>Modo <select><option>Programado (horarios + duración prom.)</option></select></label>
+  </div>
+
+  <div id="load-box">
+    Escribe la URL de tu API y pulsa <b>Generar</b>, o carga un <b>roadmap_jobs.json</b>.
+  </div>
+
+  <div id="view"></div>
+</div>
+
+<script>
+/* ───────────────────────── Estado y utilidades ───────────────────────── */
+let DATA=null, TAB='reproduccion', T=270, playing=false, timer=null, SPEED=5;
+let concByInst={}, crossMin=[], evStarts=[], evEnds=[];
+const TABS=[['resumen','Resumen'],['criticos','Puntos críticos'],['mapa','Mapa de convergencia'],
+  ['horarios','Horarios'],['franja','Franja horaria'],['reproduccion','Reproducción'],
+  ['cruces','Cruces'],['pasoapaso','Jobs paso a paso'],['linked','Linked servers'],['avisos','Avisos']];
+const esc=s=>(s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hhmm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+
+function apiBase(){ let a=document.getElementById('api').value.trim(); return a? a.replace(/\/+$/,'') : window.location.origin; }
+
+async function generar(){
+  const frec=document.getElementById('f-frec').checked?'?frecuentes=1&nocache=1':'?nocache=1';
+  showMsg('Generando roadmap…');
+  try{
+    const r=await (await fetch(`${apiBase()}/jobs/roadmap${frec}`)).json();
+    if(r.error) throw new Error(r.error);
+    setData(r);
+  }catch(e){ showMsg('No se pudo generar: '+esc(e.message)+'. Verifica la URL de la API o carga un JSON.'); }
+}
+function cargarArchivo(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{ setData(JSON.parse(rd.result)); }catch(e){ showMsg('JSON inválido: '+esc(e.message)); } };
+  rd.readAsText(f); ev.target.value='';
+}
+function showMsg(m){ document.getElementById('load-box').style.display='block';
+  document.getElementById('load-box').innerHTML=m; document.getElementById('view').innerHTML=''; }
+
+/* ───────────────────────── Preparar datos ───────────────────────── */
+function setData(d){
+  DATA=d;
+  document.getElementById('load-box').style.display='none';
+  // capción
+  document.getElementById('cap').textContent=
+    `generado ${d.generado?new Date(d.generado).toLocaleString('es-CO'):'—'} · `
+    +`${(d.instancias||[]).length} instancias · ${d.totalJobs||0} jobs`;
+  // instancias en filtro
+  const fi=document.getElementById('f-inst');
+  fi.innerHTML='<option value="">Todas</option>'+(d.instancias||[]).map(i=>`<option>${esc(i)}</option>`).join('');
+  // concurrencia por instancia (array 1440)
+  concByInst={}; (d.instancias||[]).forEach(i=>concByInst[i]=new Int16Array(1440));
+  (d.ejecuciones||[]).forEach(e=>{ const arr=concByInst[e.inst]; if(!arr)return;
+    for(let m=e.ini;m<e.fin && m<1440;m++) arr[m]++; });
+  // cruces por minuto
+  crossMin=Array.from({length:1440},()=>[]);
+  (d.cruces||[]).forEach((c,idx)=>{ (c.mins||[]).forEach(m=>{ if(m>=0&&m<1440) crossMin[m].push(idx); }); });
+  // eventos (inicios/fines) para el log
+  evStarts=(d.ejecuciones||[]).slice().sort((a,b)=>a.ini-b.ini);
+  evEnds=(d.ejecuciones||[]).slice().sort((a,b)=>a.fin-b.fin);
+  // primer minuto con actividad como arranque
+  let first=0; for(let m=0;m<1440;m++){ if(crossMin[m].length){first=Math.max(0,m-2);break;} }
+  T=first||270;
+  buildNav(); draw();
+}
+
+/* ───────────────────────── Navegación ───────────────────────── */
+function buildNav(){
+  document.getElementById('nav').innerHTML=TABS.map(([k,n])=>
+    `<button class="${k===TAB?'active':''}" onclick="go('${k}')">${k==='reproduccion'?'▶ ':''}${n}</button>`).join('');
+}
+function go(k){ TAB=k; stopPlay(); buildNav(); draw(); }
+
+/* ───────────────────────── Filtro instancia ───────────────────────── */
+function instFilter(){ return document.getElementById('f-inst').value; }
+function instList(){ const f=instFilter(); return f? [f] : (DATA.instancias||[]); }
+
+/* ───────────────────────── Render principal ───────────────────────── */
+function draw(){
+  if(!DATA) return;
+  const v=document.getElementById('view');
+  if(TAB==='reproduccion') return drawReproduccion(v);
+  if(TAB==='cruces')       return drawCruces(v);
+  if(TAB==='resumen')      return drawResumen(v);
+  if(TAB==='linked')       return drawLinked(v);
+  v.innerHTML=`<div class="card"><h3>${TABS.find(t=>t[0]===TAB)[1]}</h3>
+    <div class="empty">Vista disponible en la pestaña Reproducción, Cruces, Resumen y Linked servers. Las demás se irán integrando.</div></div>`;
+}
+
+/* ===================== REPRODUCCIÓN ===================== */
+function drawReproduccion(v){
+  const d=DATA;
+  v.innerHTML=`
+  <div class="card">
+    <div class="clock">
+      <div>
+        <div class="clk-time" id="clk">${hhmm(T)}</div>
+        <div class="clk-sub">${d.generado?new Date(d.generado).toLocaleDateString('es-CO'):''} · programado</div>
+      </div>
+      <div class="ctrls">
+        <button class="btn pri" id="play" onclick="togglePlay()" style="min-width:90px">▶ Reproducir</button>
+        <button class="btn" onclick="seek(T-15)">⏮</button>
+        <button class="btn" onclick="seek(T+15)">⏭</button>
+        <button class="btn" onclick="nextCross()">⏭ Siguiente cruce</button>
+        <label class="muted">Velocidad
+          <select id="speed" onchange="SPEED=+this.value">
+            <option value="1">1 min/s</option><option value="5" selected>5 min/s</option>
+            <option value="15">15 min/s</option><option value="30">30 min/s</option><option value="60">60 min/s</option>
+          </select></label>
+      </div>
+      <div class="counts">${(d.totalEjecuciones||0).toLocaleString()} ejecuciones · ${(d.totalCruces||0).toLocaleString()} cruces en el día</div>
+    </div>
+    <input type="range" class="seek" id="seek" min="0" max="1439" value="${T}" oninput="seek(+this.value)">
+    <div class="tl-note">Carga de cada instancia en el día (jobs corriendo). Las marcas rojas y ámbar debajo son cruces: rojo = mismo objeto, ámbar = misma BD. Haz clic sobre la gráfica para moverte.</div>
+    <div id="timeline"></div>
+    <div class="axis"><span class="tl-lbl"></span><div class="tk">
+      ${[0,2,4,6,8,10,12,14,16,18,20,22,24].map(h=>`<span>${String(h).padStart(2,'0')}:00</span>`).join('')}
+    </div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Instancias en este momento</h3>
+      <div class="legend">Número = jobs corriendo. Flecha = un job de una instancia está consultando otra.
+        <span class="dot" style="background:var(--red)"></span>Rojo = dos jobs tocan lo mismo a la vez.</div>
+      <div id="graph"></div>
+    </div>
+    <div class="card">
+      <h3>Convergencias en este momento</h3>
+      <div class="hint">Pares de jobs que en este minuto corren a la vez y tocan el mismo objeto o la misma BD.</div>
+      <div id="cvnow"></div>
+      <h3 style="margin-top:14px">Lo último que pasó</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </div>`;
+  document.getElementById('timeline').onclick=tlClick;
+  renderTimeline(); renderMoment();
+}
+
+function filteredCrossIdx(m){
+  const f=instFilter();
+  return crossMin[m].filter(ix=>{ const c=DATA.cruces[ix];
+    return !f || c.a.instancia===f || c.b.instancia===f; });
+}
+
+function renderTimeline(){
+  const insts=instList();
+  const W=960, H=26;
+  // max concurrencia para escalar
+  let maxC=1; insts.forEach(i=>{ const a=concByInst[i]; if(a) for(let m=0;m<1440;m++) if(a[m]>maxC) maxC=a[m]; });
+  let rows='';
+  insts.forEach(inst=>{
+    const a=concByInst[inst]||new Int16Array(1440);
+    // área de carga
+    let pts='0,'+H;
+    for(let x=0;x<=W;x++){ const m=Math.floor(x/W*1439); const y=H-(a[m]/maxC)*(H-6); pts+=' '+x+','+y.toFixed(1); }
+    pts+=' '+W+','+H;
+    // marcas de cruce
+    let marks='';
+    for(let m=0;m<1440;m++){ const ix=filteredCrossIdx(m); if(!ix.length) continue;
+      const hasObj=ix.some(i=>DATA.cruces[i].tipo==='objeto');
+      const x=(m/1439*W).toFixed(1);
+      marks+=`<rect x="${x}" y="${H-3}" width="1.4" height="3" fill="${hasObj?'#dc2626':'#f59e0b'}"/>`;
+    }
+    const px=(T/1439*W).toFixed(1);
+    rows+=`<div class="tl-row"><span class="tl-lbl" title="${esc(inst)}">${esc(inst)}</span>
+      <svg class="tl-cv" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px;width:100%">
+        <polygon points="${pts}" fill="rgba(139,92,246,.18)" stroke="rgba(139,92,246,.55)" stroke-width="0.7"/>
+        ${marks}
+        <line x1="${px}" y1="0" x2="${px}" y2="${H}" stroke="#0f172a" stroke-width="1"/>
+      </svg></div>`;
+  });
+  document.getElementById('timeline').innerHTML=rows;
+}
+
+function tlClick(ev){
+  const tl=document.getElementById('timeline');
+  const sv=tl.querySelector('svg'); if(!sv) return;
+  const r=sv.getBoundingClientRect();
+  const x=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width));
+  seek(Math.round(x*1439));
+}
+
+function renderMoment(){
+  document.getElementById('clk').textContent=hhmm(T);
+  document.getElementById('seek').value=T;
+  renderTimeline();
+  renderGraph(); renderCvNow(); renderLog();
+}
+
+function runningCount(inst,m){ const a=concByInst[inst]; return a? a[m] : 0; }
+
+function renderGraph(){
+  const insts=DATA.instancias||[];
+  const n=insts.length, cx=250, cy=200, R=150, size=22;
+  let nodes='', edges='';
+  const pos={};
+  insts.forEach((inst,i)=>{ const ang=-Math.PI/2 + i*2*Math.PI/n;
+    pos[inst]={x:cx+R*Math.cos(ang), y:cy+R*Math.sin(ang)}; });
+  // aristas: cruces entre instancias activos ahora
+  const seen=new Set();
+  filteredCrossIdx(T).forEach(ix=>{ const c=DATA.cruces[ix];
+    if(c.mismaInstancia) return;
+    const k=[c.a.instancia,c.b.instancia].sort().join('|'); if(seen.has(k))return; seen.add(k);
+    const p=pos[c.a.instancia],q=pos[c.b.instancia]; if(!p||!q)return;
+    const col=c.tipo==='objeto'?'#dc2626':'#8b5cf6';
+    edges+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${col}" stroke-width="2" marker-end="url(#arr)"/>`;
+  });
+  const colors=['#3b82f6','#8b5cf6','#ec4899','#10b981','#f59e0b','#06b6d4','#ef4444','#64748b'];
+  insts.forEach((inst,i)=>{ const p=pos[inst]; const run=runningCount(inst,T);
+    const col=colors[i%colors.length];
+    nodes+=`<g>
+      <circle cx="${p.x}" cy="${p.y}" r="${size}" fill="#fff" stroke="${col}" stroke-width="2.5"/>
+      <text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${col}">${run}</text>
+      <text x="${p.x}" y="${p.y+size+13}" text-anchor="middle" font-size="10" fill="#64748b">${esc(inst).slice(0,16)}</text>
+    </g>`;
+  });
+  document.getElementById('graph').innerHTML=
+    `<svg viewBox="0 0 500 410" style="width:100%;max-height:420px">
+      <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 Z" fill="#8b5cf6"/></marker></defs>
+      ${edges}${nodes}</svg>`;
+}
+
+function renderCvNow(){
+  const ix=filteredCrossIdx(T);
+  const el=document.getElementById('cvnow');
+  if(!ix.length){ el.innerHTML='<div class="empty">Sin convergencias en este minuto.</div>'; return; }
+  el.innerHTML=ix.slice(0,30).map(i=>{ const c=DATA.cruces[i];
+    const mk=c.tipo==='objeto'?'<span class="mark t-red">◆</span>':'<span class="mark t-amber">▲</span>';
+    const comp=(c.tipo==='objeto'?c.objetos:c.bds)||[];
+    const extra=comp.length>4?` +${comp.length-4}`:'';
+    const hasta=Math.max(...c.mins);
+    return `<div class="cv">${mk}<span class="nm">${esc(c.a.nombre)}</span> <span class="muted">(${esc(c.a.instancia)})</span>
+      ⇄ <span class="nm">${esc(c.b.nombre)}</span> <span class="muted">(${esc(c.b.instancia)})</span>
+      <div class="det">${esc(comp.slice(0,4).join(' · '))}${extra} — hasta ${hhmm(hasta)}</div></div>`;
+  }).join('');
+}
+
+function renderLog(){
+  // eventos hasta el minuto T: inicios, fines, cruces
+  const items=[];
+  for(const e of evStarts){ if(e.ini>T)break; if(instFilter()&&e.inst!==instFilter())continue;
+    items.push({m:e.ini,kind:'ini',txt:`<span class="t-green">▶ inicia</span> <b>${esc(e.nombre)}</b> <span class="muted">${esc(e.inst)}</span>`}); }
+  for(const e of evEnds){ if(e.fin>T)continue; if(instFilter()&&e.inst!==instFilter())continue;
+    items.push({m:e.fin,kind:'fin',txt:`<span class="muted">■ termina</span> <b>${esc(e.nombre)}</b> <span class="muted">${esc(e.inst)}</span>`}); }
+  (DATA.cruces||[]).forEach(c=>{ const m0=c.desdeMin; if(m0>T)return; if(instFilter()&&c.a.instancia!==instFilter()&&c.b.instancia!==instFilter())return;
+    const mk=c.tipo==='objeto'?'<span class="t-red">◆ se cruzan</span>':'<span class="t-amber">▲ se cruzan</span>';
+    items.push({m:m0,kind:'cruce',txt:`${mk} <b>${esc(c.a.nombre)}</b> y <b>${esc(c.b.nombre)}</b>`}); });
+  items.sort((a,b)=>b.m-a.m);
+  const el=document.getElementById('log');
+  el.innerHTML=items.slice(0,12).map(it=>`<div class="li"><span class="muted">${hhmm(it.m)}</span> ${it.txt}</div>`).join('')
+    || '<div class="empty">Sin eventos aún.</div>';
+}
+
+/* Controles de reproducción */
+function seek(m){ T=Math.max(0,Math.min(1439,m|0)); renderMoment(); }
+function togglePlay(){ playing?stopPlay():startPlay(); }
+function startPlay(){ playing=true; const b=document.getElementById('play'); if(b){b.textContent='⏸ Pausar';}
+  timer=setInterval(()=>{ T+=SPEED; if(T>=1439){T=1439; stopPlay();} renderMoment(); },1000); }
+function stopPlay(){ playing=false; if(timer){clearInterval(timer);timer=null;} const b=document.getElementById('play'); if(b){b.textContent='▶ Reproducir';} }
+function nextCross(){ for(let m=T+1;m<1440;m++){ if(filteredCrossIdx(m).length){ seek(m); return; } } }
+
+/* ===================== CRUCES ===================== */
+function drawCruces(v){
+  const f=instFilter();
+  const rows=(DATA.cruces||[]).filter(c=>!f||c.a.instancia===f||c.b.instancia===f)
+    .sort((a,b)=> (a.tipo===b.tipo? a.desdeMin-b.desdeMin : (a.tipo==='objeto'?-1:1)));
+  v.innerHTML=`<div class="card"><h3>Todos los cruces del día (${rows.length})</h3>
+    <div class="legend"><span class="dot" style="background:var(--red)"></span>mismo objeto
+      <span class="dot" style="background:var(--amber)"></span>misma BD</div>
+    ${rows.map(c=>{ const mk=c.tipo==='objeto'?'<span class="t-red">◆</span>':'<span class="t-amber">▲</span>';
+      const comp=(c.tipo==='objeto'?c.objetos:c.bds)||[];
+      return `<div class="cv">${mk} <span class="nm">${esc(c.a.nombre)}</span> <span class="muted">(${esc(c.a.instancia)})</span>
+        ⇄ <span class="nm">${esc(c.b.nombre)}</span> <span class="muted">(${esc(c.b.instancia)})</span>
+        ${c.mismaInstancia===false?'<span style="color:var(--purple)"> · entre instancias</span>':''}
+        <div class="det">${esc(comp.slice(0,6).join(' · '))} — desde ${hhmm(c.desdeMin)} · ${(c.mins||[]).length} min</div></div>`;
+    }).join('')||'<div class="empty">Sin cruces.</div>'}</div>`;
+}
+
+/* ===================== RESUMEN ===================== */
+function drawResumen(v){
+  const d=DATA;
+  const porInst={}; (d.jobs||[]).forEach(j=>{ porInst[j.instancia]=(porInst[j.instancia]||0)+1; });
+  v.innerHTML=`<div class="grid2">
+    <div class="card"><h3>Totales</h3>
+      <div class="cv">Jobs totales <b>${d.totalJobs||0}</b></div>
+      <div class="cv">Jobs programados y habilitados <b>${d.jobsProgramados||0}</b></div>
+      <div class="cv">Ejecuciones proyectadas en el día <b>${(d.totalEjecuciones||0).toLocaleString()}</b></div>
+      <div class="cv">Cruces en el día <b>${(d.totalCruces||0).toLocaleString()}</b></div>
+      <div class="cv"><span class="t-red">◆</span> por objeto <b>${d.convObjeto||0}</b> · <span class="t-amber">▲</span> por BD <b>${d.convBd||0}</b></div>
+    </div>
+    <div class="card"><h3>Jobs por instancia</h3>
+      ${Object.entries(porInst).sort((a,b)=>b[1]-a[1]).map(([i,n])=>`<div class="cv">${esc(i)} <b style="float:right">${n}</b></div>`).join('')}
+    </div></div>`;
+}
+
+/* ===================== LINKED SERVERS (convergencias entre instancias) ===================== */
+function drawLinked(v){
+  const rows=(DATA.cruces||[]).filter(c=>c.mismaInstancia===false)
+    .sort((a,b)=>a.desdeMin-b.desdeMin);
+  v.innerHTML=`<div class="card"><h3>Cruces entre instancias (${rows.length})</h3>
+    <div class="hint">Jobs de distintas instancias que coinciden en el tiempo tocando el mismo objeto o BD (posible acceso vía linked server).</div>
+    ${rows.map(c=>{ const comp=(c.tipo==='objeto'?c.objetos:c.bds)||[];
+      const mk=c.tipo==='objeto'?'<span class="t-red">◆</span>':'<span class="t-amber">▲</span>';
+      return `<div class="cv">${mk} <span class="nm">${esc(c.a.nombre)}</span> <span class="muted">(${esc(c.a.instancia)})</span>
+        → <span class="nm">${esc(c.b.nombre)}</span> <span class="muted">(${esc(c.b.instancia)})</span>
+        <div class="det">${esc(comp.slice(0,6).join(' · '))} — desde ${hhmm(c.desdeMin)}</div></div>`;
+    }).join('')||'<div class="empty">Sin cruces entre instancias.</div>'}</div>`;
+}
+
+/* ───────────────────────── Inicio ───────────────────────── */
+document.getElementById('api').value = window.location.origin.startsWith('http')? window.location.origin : 'http://192.168.0.191:3000';
+buildNav();
+showMsg('Escribe la URL de tu API y pulsa <b>Generar</b>, o carga un <b>roadmap_jobs.json</b>.');
+/* Intento automático si estamos servidos por el backend */
+if(window.location.protocol.startsWith('http')) generar();
+</script>
+</body>
+</html>
